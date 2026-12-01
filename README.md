@@ -1,6 +1,6 @@
 # Portal SEMAKAN PENTAKSIRAN MURID — SK Sungai Tiram
 
-Pakej GitHub Pages + Google Apps Script. Reka bentuk mengikut rujukan: latar biru–ungu, tajuk emas, lencana sekolah dan kad carian putih. Tiada pemasangan npm atau proses build diperlukan.
+Pakej GitHub Pages + Google Apps Script. Reka bentuk mengikut rujukan: latar abstrak biru–ungu–merah beranimasi, tajuk emas berkilauan, lencana sekolah dan kad carian putih. Tiada pemasangan npm atau proses build diperlukan.
 
 ## Kandungan dan destinasi
 
@@ -21,7 +21,7 @@ Folder telah dikonfigurasi: `17nI4BQdj0Zc5JPPjo6GopwiFssaUxXgU`.
 - Letakkan slip terus di dalam folder ini; subfolder tidak dicari.
 - Satu fail bagi setiap murid. Nama fail mestilah KP/ID sahaja, diikuti sambungan fail, contohnya `120101011234.pdf`, `120101-01-1234.pdf` atau `C8173810.pdf` (contoh format sahaja).
 - PDF, PNG dan JPG/JPEG disokong. Had setiap fail: 8 MB.
-- Huruf besar/kecil, ruang dan sengkang diabaikan ketika memadankan ID. Nama seperti `120101011234 - Ali.pdf` tidak dipadankan.
+- ID tidak terhad kepada 12 digit atau panjang tertentu (maksimum input 64 aksara). Huruf besar/kecil, ruang dan semua tanda baca diabaikan ketika memadankan ID. Contoh `C NO.0141377.pdf` sepadan dengan input `c no.0141377` atau `CNO0141377`; `146971XA.pdf` sepadan dengan `146971xa`. Huruf NO dikekalkan sebagai sebahagian ID. Carian memerlukan padanan penuh selepas normalisasi; ia tidak meneka nombor atau menggunakan padanan separa. Nama seperti `120101011234 - Ali.pdf` tidak dipadankan.
 - Jika terdapat dua nama yang memadankan ID sama, sistem meminta pengguna menghubungi sekolah; ia tidak memilih slip secara rawak.
 - Kekalkan perkongsian folder/fail pada Restricted. Akaun yang menerbitkan Apps Script mesti mempunyai akses membaca semua slip.
 
@@ -56,7 +56,7 @@ Kod lama pada URL tersebut tidak serasi secara automatik. Anda mesti memasang KE
 ## 4. Ujian sebelum diedarkan kepada ibu bapa
 
 - Uji nombor yang sepadan dengan satu slip sebenar: pastikan kandungan slip betul, pratonton muncul dan muat turun boleh dibuka.
-- Uji nombor tidak wujud, input pendek dan nombor dengan sengkang.
+- Uji nombor tidak wujud, input kosong atau tanda baca sahaja dan nombor dengan sengkang.
 - Uji pada telefon. Sesetengah pelayar telefon tidak memaparkan PDF terbenam; gunakan Muat turun slip.
 - Tutup slip menggunakan butang Tutup slip, terutama pada peranti berkongsi.
 - Uji dari akaun yang bukan pemilik atau Incognito untuk mengesahkan tetapan Anyone.
@@ -97,3 +97,7 @@ Rujukan rasmi:
 - https://developers.google.com/apps-script/guides/html/communication
 - https://developers.google.com/apps-script/guides/web
 - https://developers.google.com/apps-script/reference/html/html-output
+
+## Kemas kini v1.2
+
+Gantikan Code.gs DAN Portal.html dalam Apps Script, kemudian Deploy → Manage deployments → Edit → New version → Deploy. URL deployment kekal sama jika deployment asal dikemas kini. Fail GitHub index.html terus menggunakan URL yang sama. Animasi boleh dijeda dan menghormati tetapan reduced motion peranti.

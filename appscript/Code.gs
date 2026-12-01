@@ -1,4 +1,4 @@
-/** SK Sungai Tiram — v1.1. Folder dan fail kekal Restricted. */
+/** SK Sungai Tiram — v1.2. Folder dan fail kekal Restricted. */
 const FOLDER_ID_ = '17nI4BQdj0Zc5JPPjo6GopwiFssaUxXgU';
 const MAX_BYTES_ = 8 * 1024 * 1024;
 
@@ -10,19 +10,19 @@ function doGet() {
 }
 
 function normalizeId_(value) {
-  return String(value || '').trim().replace(/[\s-]/g, '').toUpperCase();
+  return String(value || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 function validId_(id) {
-  return /^\d{12}$/.test(id) || /^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{5,20}$/.test(id);
+  return /^[A-Z0-9]{1,64}$/.test(id);
 }
 
 /** Satu-satunya fungsi carian awam. Tiada senarai fail atau ID Drive dihantar. */
 function searchSlip(rawId) {
   if (typeof rawId !== 'string' || rawId.length > 64) {
-    return {ok:false, message:'Masukkan nombor KP 12 digit atau ID murid yang sah.'};
+    return {ok:false, message:'Masukkan nombor pengenalan murid seperti pada nama fail slip.'};
   }
   const id = normalizeId_(rawId);
-  if (!validId_(id)) return {ok:false, message:'Masukkan nombor KP 12 digit atau ID murid yang sah.'};
+  if (!validId_(id)) return {ok:false, message:'Masukkan nombor pengenalan murid seperti pada nama fail slip.'};
   try {
     const files = DriveApp.getFolderById(FOLDER_ID_).getFiles();
     let match = null;
