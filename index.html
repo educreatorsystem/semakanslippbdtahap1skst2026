@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SEMAKAN PENTAKSIRAN MURID - SK Sungai Tiram</title>
+
+  <!-- Tetapan Meta & Ikon PWA (Progressive Web App) -->
+  <meta name="theme-color" content="#1e1b4b">
+  <meta name="description" content="Sistem Semakan Slip Pentaksiran Murid Sekolah Kebangsaan Sungai Tiram">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Semakan SKST">
+  <link rel="icon" type="image/png" href="https://iili.io/oByFmo7.md.png">
+  <link rel="apple-touch-icon" href="https://iili.io/oByFmo7.md.png">
+  <link id="pwa-manifest" rel="manifest">
+
   <!-- Tailwind CSS untuk penggayaan moden dan responsif -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -180,6 +191,18 @@
       <p class="mt-3 text-indigo-100/90 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
         Sila masukkan No. Kad Pengenalan murid untuk memaparkan dan memuat turun slip pencapaian pentaksiran.
       </p>
+
+      <!-- Butang Pasang Aplikasi PWA (Muncul secara automatik jika disokong pelayar) -->
+      <div id="pwaInstallWrapper" class="hidden mt-5">
+        <button 
+          type="button" 
+          id="pwaInstallBtn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-amber-300 border border-amber-300/40 text-xs font-bold backdrop-blur-md shadow-lg transition-all cursor-pointer"
+        >
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Pasang Aplikasi (PWA)</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -451,6 +474,93 @@
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
     }
+
+    // =========================================================================
+    // KONFIGURASI PWA (MANIFEST DINAMIK, SERVICE WORKER & BUTANG PEMASANGAN)
+    // =========================================================================
+    (function initPWA() {
+      const SCHOOL_ICON_URL = "https://iili.io/oByFmo7.md.png";
+
+      // 1. Jana Web App Manifest secara dinamik dengan lencana sekolah sebagai ikon
+      const manifestData = {
+        name: "Semakan Pentaksiran Murid - SK Sungai Tiram",
+        short_name: "Semakan SKST",
+        description: "Portal Rasmi Semakan Slip Pentaksiran Murid Sekolah Kebangsaan Sungai Tiram",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#09061a",
+        theme_color: "#1e1b4b",
+        orientation: "portrait-primary",
+        icons: [
+          {
+            src: SCHOOL_ICON_URL,
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any maskable"
+          },
+          {
+            src: SCHOOL_ICON_URL,
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      document.getElementById('pwa-manifest').setAttribute('href', manifestUrl);
+
+      // 2. Daftarkan Service Worker asas melalui Blob URL untuk sokongan PWA
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          const CACHE_NAME = 'skst-semakan-pwa-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+
+        navigator.serviceWorker.register(swUrl).catch(() => {
+          // Diabaikan jika pelayar menyekat Blob SW pada konteks tertentu
+        });
+      }
+
+      // 3. Kawalan Butang Pasang Aplikasi (beforeinstallprompt)
+      let deferredPrompt;
+      const installWrapper = document.getElementById('pwaInstallWrapper');
+      const installBtn = document.getElementById('pwaInstallBtn');
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installWrapper.classList.remove('hidden');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installWrapper.classList.add('hidden');
+        }
+        deferredPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installWrapper.classList.add('hidden');
+        deferredPrompt = null;
+      });
+    })();
   </script>
 </body>
 </html>
